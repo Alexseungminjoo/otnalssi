@@ -83,8 +83,10 @@ async function fetchNow(nx: number, ny: number, key: string) {
 async function fetchAir(station: string, key: string) {
   const url = `${AIR_BASE}/getMsrstnAcctoRltmMesureDnsty?serviceKey=${key}&returnType=json&numOfRows=1&pageNo=1&stationName=${encodeURIComponent(station)}&dataTerm=DAILY&ver=1.0`;
   const j = await getJson(url);
+  const header = j?.response?.header;
+  if (header && header.resultCode !== "00") throw new Error(`${header.resultCode} ${header.resultMsg}`);
   const it = j?.response?.body?.items?.[0];
-  if (!it) throw new Error("대기오염 데이터 없음");
+  if (!it) throw new Error(`측정소 '${station}' 데이터 없음 (totalCount=${j?.response?.body?.totalCount ?? "?"}, keys=${Object.keys(j ?? {}).join(",")})`);
   const num = (v: string) => (v && v !== "-" ? Number(v) : undefined);
   const pm10 = num(it.pm10Value);
   return {

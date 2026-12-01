@@ -83,6 +83,9 @@ async function fetchNow(nx: number, ny: number, key: string) {
 async function fetchAir(station: string, key: string) {
   const url = `${AIR_BASE}/getMsrstnAcctoRltmMesureDnsty?serviceKey=${key}&returnType=json&numOfRows=1&pageNo=1&stationName=${encodeURIComponent(station)}&dataTerm=DAILY&ver=1.0`;
   const j = await getJson(url);
+  // 키 미등록·권한 없음 등 게이트웨이 오류는 OpenAPI_ServiceResponse로 온다
+  const gw = j?.OpenAPI_ServiceResponse?.cmmMsgHeader;
+  if (gw) throw new Error(`${gw.returnAuthMsg ?? gw.errMsg ?? "게이트웨이 오류"} (${gw.returnReasonCode ?? "?"})`);
   const header = j?.response?.header;
   if (header && header.resultCode !== "00") throw new Error(`${header.resultCode} ${header.resultMsg}`);
   const it = j?.response?.body?.items?.[0];
